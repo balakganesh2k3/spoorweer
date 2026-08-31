@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: silver_delays
+    description: >
+      One row per (station, train, planned departure), deduplicated to the
+      latest snapshot, with delay_minutes computed. Null delay_minutes means
+      the train hasn't departed yet, not that data is missing.
+    columns:
+      - name: station_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ASD', 'UT', 'RTD', 'GVC', 'EHV']
+
+      - name: planned_departure_ts
+        tests:
+          - not_null
+
+      - name: delay_minutes
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -60
+                max_value: 600
+                inclusive: true
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - station_code
+              - train_name
+              - planned_departure_ts
+
+  - name: silver_disruptions
+    description: >
+      One row per (disruption, partition_date), deduplicated to the latest
+      snapshot for that day, with cause_category bucketed off cause_label
+      and an is_active_on_partition_date flag so gold-layer aggregates only
+      count disruptions that were genuinely active on the day being summed.
+    columns:
+      - name: disruption_id
+        tests:
+          - not_null
+
+      - name: start_ts
+        tests:
+          - not_null
+
+      - name: cause_category
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['weather', 'planned_engineering', 'technical_failure', 'incident', 'other', 'unknown']
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - disruption_id
+              - partition_date
+
+  - name: silver_weather
+    description: >
+      One row per (station, observation_date), deduplicated to the latest
+      ingested snapshot. Values are already in real-world units — confirmed
+      against the source file's own units metadata (see
+      check_knmi_units.py output), no scaling applied.
+    columns:
+      - name: station
+        tests:
+          - not_null
+
+      - name: observation_date
+        tests:
+          - not_null
+
+      - name: avg_temp_c
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -30
+                max_value: 45
+                inclusive: true
+
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - station
+              - observation_date

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    name: Python unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pytest
+        run: pytest tests/ -v
+
+  python-lint:
+    name: Python lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install ruff
+        run: pip install ruff
+      - name: Run ruff
+        run: ruff check .
+
+  dbt-validate:
+    # Structural validation only — YAML nesting, ref() graph, Jinja syntax.
+    # This is exactly the class of bug that broke silver_schema.yml and the
+    # renamed .sql files earlier in this project; dbt parse would have
+    # caught both immediately instead of only failing at dbt run. No real
+    # data or Azure credentials needed or used.
+    name: dbt structural validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt_project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dbt
+        run: pip install dbt-core dbt-duckdb
+      - name: dbt deps
+        run: dbt deps
+      - name: dbt parse
+        run: dbt parse
+
+  terraform-validate:
+    # Format + syntax validation only — no credentials, no plan, no apply.
+    # Deliberately does not touch real Azure resources; apply stays a
+    # manual, reviewed step given real (if small) cloud spend involved.
+    name: Terraform format + validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: terraform fmt check
+        run: terraform fmt -check -recursive
+      - name: terraform init (no backend)
+        run: terraform init -backend=false
+      - name: terraform validate
+        run: terraform validate

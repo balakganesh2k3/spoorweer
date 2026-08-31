@@ -1,0 +1,16 @@
+# Local dev profile — DuckDB needs no cloud setup, so you can build and test
+# silver/gold models before Terraform/Azure exist. Swap this for an Azure
+# Synapse/Fabric profile later without touching any model SQL, as long as
+# the SQL stays ANSI-standard.
+ns_weather_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '../warehouse.duckdb'
+      threads: 4
+      extensions:
+        - azure
+      secrets:
+        - type: azure
+          connection_string: "{{ env_var('DBT_ENV_SECRET_AZURE_STORAGE_CONNECTION_STRING', 'not-configured') }}" 
