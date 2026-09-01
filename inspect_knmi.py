@@ -1,5 +1,5 @@
-import os
 from dotenv import load_dotenv
+
 from ingestion.knmi_api_client import KNMIApiClient
 
 load_dotenv()

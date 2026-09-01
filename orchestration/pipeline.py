@@ -28,8 +28,9 @@ def run_pipeline(target_date: date) -> None:
 
     print("=== Running dbt build (run + test) ===")
     result = subprocess.run(
-        ["dbt", "build", "--target", "dev"],
-        cwd="dbt_project",
+       ["dbt", "build", "--target", "dev"],
+       cwd="dbt_project",
+       check=True,
     )
     if result.returncode != 0:
         print("dbt build failed — see output above.", file=sys.stderr)

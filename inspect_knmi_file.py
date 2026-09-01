@@ -1,8 +1,7 @@
-import os
-from dotenv import load_dotenv
-from ingestion.knmi_api_client import KNMIApiClient
 import xarray as xr
-import io
+from dotenv import load_dotenv
+
+from ingestion.knmi_api_client import KNMIApiClient
 
 load_dotenv()
 client = KNMIApiClient()

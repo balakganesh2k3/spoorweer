@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+# DTZ (flake8-datetimez) is deliberately disabled: every partition date
+# throughout this pipeline is an intentionally naive calendar date
+# (date.today()) -- "which day did we pull this" -- not a timezone-aware
+# instant. Enforcing tz-aware datetimes here would fight the actual data
+# model (dt=YYYY-MM-DD partitions everywhere) rather than catch a real bug.
+ignore = ["DTZ007", "DTZ011"]
