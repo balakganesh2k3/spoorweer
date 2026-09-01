@@ -13,12 +13,12 @@ resource "azurerm_resource_group" "main" {
 # what makes the bronze/silver/gold partition layout behave like real
 # directories instead of flat blob-name prefixes.
 resource "azurerm_storage_account" "data_lake" {
-  name                     = "${var.project_name}${var.environment}dl" # must be globally unique, no dashes
-  resource_group_name      = azurerm_resource_group.main.name
-  location                 = azurerm_resource_group.main.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS" # locally redundant is enough for a portfolio project; GRS if this were real prod
-  is_hns_enabled            = true # enables ADLS Gen2 hierarchical namespace
+  name                            = "${var.project_name}${var.environment}dl" # must be globally unique, no dashes
+  resource_group_name             = azurerm_resource_group.main.name
+  location                        = azurerm_resource_group.main.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS" # locally redundant is enough for a portfolio project; GRS if this were real prod
+  is_hns_enabled                  = true  # enables ADLS Gen2 hierarchical namespace
   allow_nested_items_to_be_public = false
 }
 
